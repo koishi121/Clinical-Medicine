@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.vs/
+.DS_Store
+.venv/
+.worktrees/
+
+# 本地原始资料不入库
+资料/
+
+# 以下本地保留但不上传 GitHub（含内部路径/工具/测试）
+.agents/
+.superpowers/
+docs/
+tools/
+tests/
+CONTEXT.md
+AGENTS.md
+._backup_tmp/
