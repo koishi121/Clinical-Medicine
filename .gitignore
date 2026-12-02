@@ -8,12 +8,20 @@ __pycache__/
 # 本地原始资料不入库
 资料/
 
-# 以下本地保留但不上传 GitHub（含内部路径/工具/测试）
+# 以下本地保留但不上传 GitHub（含内部路径/文档/代理配置）
 .agents/
 .superpowers/
 docs/
-tools/
-tests/
 CONTEXT.md
 AGENTS.md
 ._backup_tmp/
+
+# 公开阅读器的生成器与测试入库：保证 索引.html 可复现，
+# 且含括号文件名的链接修复不会因换机而丢失。
+# 其余 tools/ 脚本仍留在本地（含本机绝对路径与教材定位）。
+tools/*
+!tools/make_reader.py
+!tools/reader_styles.css
+!tools/reader_app.js
+tests/*
+!tests/test_make_reader.py
