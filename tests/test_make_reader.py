@@ -230,6 +230,26 @@ class ReaderCollectionTests(unittest.TestCase):
             # the link label survives whether the href kept the inner parens or not
             self.assertIn(">维基</a>", page)
 
+    def test_backticked_path_is_not_left_as_a_bare_windows_path(self):
+        """A path wrapped in backticks must not leak as plain text with backslashes.
+
+        The published page has no Windows file system, so a backticked relative
+        path is only useful if the source links it. Regression guard for the
+        「联动」 line that previously rendered as `考试\\...\\README.md`.
+        """
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write(root, "考试/03_临床医学综合/检验速查/README.md", "# 检验速查\n")
+            self.write(
+                root,
+                "规培/内科/用药速查/README.md",
+                "# 用药速查\n\n## 联动\n"
+                "- [检验速查](../../../考试/03_临床医学综合/检验速查/README.md)\n",
+            )
+            page = make_reader.build(str(root))
+            self.assertRegex(page, r'<a href="#" data-id="\d+">检验速查</a>')
+            self.assertNotIn("<code>考试\\03_临床医学综合", page)
+
 
 if __name__ == "__main__":
     unittest.main()
