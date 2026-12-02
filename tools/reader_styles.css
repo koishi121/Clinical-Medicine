@@ -129,6 +129,9 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .img-note { display: inline-block; padding: 2px 7px; border: 1px dashed #c5d1c2;
   border-radius: 5px; color: var(--muted); font-size: .84em; }
 .muted-link { color: var(--muted); }
+.doc-tag { display: inline-block; margin-left: 5px; padding: 1px 6px; border: 1px solid var(--line);
+  border-radius: 99px; color: var(--muted); background: #f4f6f2; font-size: .72em;
+  letter-spacing: .04em; vertical-align: 1px; }
 #backTop { position: fixed; right: 24px; bottom: 22px; z-index: 4; padding: 9px 13px;
   border: 1px solid var(--line); border-radius: 10px; color: var(--green);
   background: var(--paper); box-shadow: 0 6px 20px rgba(28, 62, 45, .1); }

@@ -76,7 +76,9 @@ class ReaderCollectionTests(unittest.TestCase):
             self.assertIn('id="viewer"', page)
             self.assertNotIn("考试·备考", page)
             self.assertNotIn("规培·内科轮转", page)
-            self.assertNotIn("文档·决策", page)
+            # 阅读须知是生成时合成的，没有考试/规培内容时它仍会建出「文档」段
+            self.assertIn("文档·决策", page)
+            self.assertIn("阅读须知", page)
             self.assertIn('<div id="ph">', page)
 
     def test_external_link_escapes_ampersands_only_once(self):
@@ -249,6 +251,36 @@ class ReaderCollectionTests(unittest.TestCase):
             page = make_reader.build(str(root))
             self.assertRegex(page, r'<a href="#" data-id="\d+">检验速查</a>')
             self.assertNotIn("<code>考试\\03_临床医学综合", page)
+
+    def test_notice_page_is_published_first_and_lists_in_nav(self):
+        """The reading notice must exist, come first, and be reachable from the TOC."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write(root, "README.md", "# 总览\n")
+            page = make_reader.build(str(root))
+
+            self.assertIn("阅读须知", page)
+            self.assertIn("内容来源与风险", page)
+            # it is the first article in the document
+            first = re.search(r'<article class="doc" id="d-(\d+)"', page)
+            self.assertIsNotNone(first)
+            self.assertEqual(first.group(1), "1")
+            # and the TOC has a group pointing at it
+            self.assertRegex(page, r'⚠️ 阅读须知')
+
+    def test_link_to_internal_doc_is_tagged_not_silently_grey(self):
+        """A link whose target is out of scope keeps its title and gains a 内部 tag."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.write(
+                root,
+                "规培/内科/README.md",
+                "# 轮转\n\n见 [覆盖清单](docs/clinical-card-coverage.tsv)。\n",
+            )
+            page = make_reader.build(str(root))
+            self.assertIn('class="muted-link"', page)
+            self.assertIn('class="doc-tag">内部', page)
+            self.assertIn("属项目内部文档", page)
 
 
 if __name__ == "__main__":

@@ -24,6 +24,8 @@ DEFAULT_ROOT = os.environ.get(
 )
 SKIP_DIRS = {".git", "__pycache__", ".vs", ".vscode", "node_modules", "assets", "MHT"}
 OUT_NAME = "索引.html"
+# 阅读须知是生成时合成的文章，没有对应的磁盘文件，用它自己的路径占位
+NOTICE_PATH = "阅读须知"
 
 
 def esc(s: str) -> str:
@@ -79,7 +81,10 @@ def _mk_link(text, url, idmap, source_path):
     key = norm(posixpath.normpath(posixpath.join(posixpath.dirname(source_path), target)))
     if key in idmap:
         return f'<a href="#" data-id="{idmap[key]}">{text}</a>'
-    return f'<span class="muted-link">{text}</span>'
+    # 目标不在收录范围（docs/、CONTEXT.md 等本地保留项）：保留标题，标注为内部文档，
+    # 避免读者以为这是坏链接。
+    return (f'<span class="muted-link" title="{esc(key)} 属项目内部文档，不随公开页面分发">'
+            f'{text}</span><span class="doc-tag">内部</span>')
 
 
 def inline(s, idmap, source_path):
@@ -241,7 +246,9 @@ def collect(root, idmap):
 
     def add(title, path, body_html, level=""):
         counter[0] += 1
-        r = rel(root, path)
+        # 合成文章（如阅读须知）没有磁盘文件，path 已经是展示用的相对路径
+        r = path.replace("\\", "/") if not os.path.isabs(path) and not os.path.exists(path) \
+            else rel(root, path)
         e = Entry(counter[0], title, r, os.path.splitext(path)[1].lower(), body_html, level)
         entries.append(e)
         idmap[norm(r)] = e.id
@@ -295,6 +302,21 @@ def collect(root, idmap):
             if f.lower().endswith(".md"):
                 add_md(fp)
 
+    # 阅读须知排在最后追加，导航再把它放到「文档」组首位。
+    # 它承载 docs/ 里不便公开的结论（来源、校对状态、使用边界），
+    # 让读者不必点开内部文档也能判断这些卡片的可靠性。
+    try:
+        import reader_notice
+        notice_md = reader_notice.to_markdown()
+    except Exception:
+        notice_md = ""
+    if notice_md:
+        add(
+            "⚠️ 阅读须知：内容来源与风险",
+            NOTICE_PATH,
+            md_to_html(notice_md, idmap, NOTICE_PATH),
+        )
+
     return entries
 
 
@@ -338,6 +360,8 @@ def build(root):
 
     # 文档（只列纳入收集范围的文件；CONTEXT.md 与 docs/adr 属本地保留项，不上传）
     doc_groups = [
+        ("⚠️ 阅读须知",
+         [e.id for e in entries if e.path.replace("\\", "/") == "阅读须知"]),
         ("🏠 总览与大纲",
          [e.id for e in entries if e.path.replace("\\", "/") in ("README.md", "大纲导航.md")]),
     ]

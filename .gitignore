@@ -21,6 +21,7 @@ AGENTS.md
 # 其余 tools/ 脚本仍留在本地（含本机绝对路径与教材定位）。
 tools/*
 !tools/make_reader.py
+!tools/reader_notice.py
 !tools/reader_styles.css
 !tools/reader_app.js
 tests/*
